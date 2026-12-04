@@ -178,6 +178,120 @@
     border-radius: 12px;
   }
   footer { text-align: center; font-size: .72rem; color: var(--muted); padding: 10px 0 0; }
+
+  /* ===== የሳምንቱ ዝርዝር — ቅድመ እይታና ህትመት ===== */
+  body.no-scroll { overflow: hidden; }
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(30, 26, 20, .55);
+    display: none;
+    flex-direction: column;
+  }
+  .overlay.open { display: flex; }
+  .preview-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #241f19;
+    color: #fff;
+    flex-wrap: wrap;
+  }
+  .pb-title { font-weight: 700; font-size: .9rem; }
+  .pb-note { font-size: .72rem; opacity: .75; display: block; font-weight: 400; }
+  .pb-actions { display: flex; gap: 8px; }
+  .pb-actions button { font-size: .85rem; padding: 9px 16px; border-radius: 8px; }
+  #doPrintBtn { background: var(--sand); color: #241f19; }
+  #closePreviewBtn { background: rgba(255,255,255,.15); color: #fff; }
+  .preview-scroll { flex: 1; overflow: auto; padding: 16px 10px 30px; }
+  .paper {
+    background: #fff;
+    color: #000;
+    width: 210mm;
+    max-width: 100%;
+    min-height: 290mm;
+    margin: 0 auto;
+    padding: 12mm 10mm;
+    box-shadow: 0 8px 30px rgba(0,0,0,.3);
+    border-radius: 2px;
+    font-size: 9pt;
+  }
+  .paper h1 { font-size: 13pt; margin: 0 0 3pt; }
+  .paper .p-meta { font-size: 8.5pt; color: #333; margin-bottom: 8pt; }
+  .paper .p-meta b { color: #000; }
+  .paper .p-empty { font-size: 10pt; padding: 14pt 0; text-align: center; color: #444; }
+  table.print { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  table.print th, table.print td {
+    border: 1px solid #555;
+    padding: 3.2pt 4pt;
+    text-align: left;
+    vertical-align: top;
+    font-size: 8.8pt;
+    line-height: 1.35;
+    word-wrap: break-word;
+  }
+  table.print th { background: #ececec; font-size: 8pt; }
+  table.print tr { page-break-inside: avoid; }
+  table.print .num { text-align: center; }
+  table.print .tick { text-align: center; }
+  table.print .ph { white-space: nowrap; direction: ltr; display: inline-block; }
+  table.print td.date, table.print th.date { white-space: nowrap; }
+  .box { display: inline-block; width: 9pt; height: 9pt; border: 1px solid #333; }
+  .late { font-weight: 700; }
+  .paper .p-foot {
+    margin-top: 9pt;
+    font-size: 8.5pt;
+    display: flex;
+    justify-content: space-between;
+    gap: 10pt;
+    border-top: 1px solid #999;
+    padding-top: 6pt;
+  }
+  @media (max-width: 600px) {
+    .preview-scroll { padding: 10px 6px 20px; }
+    .paper { padding: 8mm 5mm; min-height: 0; }
+  }
+  .print-note {
+    font-size: .75rem;
+    color: var(--muted);
+    margin: 8px 0 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  @media print {
+    @page { size: A4 portrait; margin: 11mm 10mm; }
+    html, body { background: #fff !important; padding: 0 !important; margin: 0 !important; color: #000; }
+    header, main, footer, .preview-bar { display: none !important; }
+    .overlay {
+      position: static !important;
+      display: block !important;
+      inset: auto !important;
+      background: none !important;
+    }
+    .preview-scroll { flex: none !important; overflow: visible !important; padding: 0 !important; display: block !important; }
+    .paper {
+      width: auto !important;
+      max-width: none !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+    }
+    table.print th { background: #ececec !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .box { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+  @media (max-width: 420px) {
+    .row { grid-template-columns: 1fr; gap: 0; }
+    .stats { gap: 6px; }
+    .stat b { font-size: 1.15rem; }
+  }
 </style>
 </head>
 <body>
@@ -298,6 +412,22 @@
   </footer>
 </main>
 
+<div class="overlay" id="previewOverlay" role="dialog" aria-modal="true" aria-label="የሳምንቱ ዝርዝር ቅድመ እይታ">
+  <div class="preview-bar">
+    <div>
+      <span class="pb-title">የሳምንቱ ዝርዝር — ቅድመ እይታ</span>
+      <span class="pb-note">ይህ በህትመት ገጹ ላይ የሚወጣው ቅርጽ ነው</span>
+    </div>
+    <div class="pb-actions">
+      <button type="button" id="doPrintBtn">አትም</button>
+      <button type="button" id="closePreviewBtn">ዝጋ</button>
+    </div>
+  </div>
+  <div class="preview-scroll">
+    <div class="paper" id="printSheet"></div>
+  </div>
+</div>
+
 <script>
 (function () {
   "use strict";
@@ -341,13 +471,22 @@
     }
   }
 
-  function showError(msg) { errBox.textContent = msg; errBox.classList.add("show"); }
-  function clearError() { errBox.textContent = ""; errBox.classList.remove("show"); }
+  function showError(msg) {
+    errBox.textContent = msg;
+    errBox.classList.add("show");
+  }
+  function clearError() {
+    errBox.textContent = "";
+    errBox.classList.remove("show");
+  }
 
   function esc(s) {
     return String(s == null ? "" : s)
-      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   function fmtDate(iso) {
@@ -380,15 +519,19 @@
   function render() {
     var q = ($("search").value || "").trim().toLowerCase();
     var rows = records.slice();
+
     if (q) {
       rows = rows.filter(function (r) {
-        return (r.owner || "").toLowerCase().indexOf(q) !== -1 ||
+        return (
+          (r.owner || "").toLowerCase().indexOf(q) !== -1 ||
           (r.phone || "").toLowerCase().indexOf(q) !== -1 ||
           (r.medicine || "").toLowerCase().indexOf(q) !== -1 ||
           (r.species || "").toLowerCase().indexOf(q) !== -1 ||
-          (r.animalId || "").toLowerCase().indexOf(q) !== -1;
+          (r.animalId || "").toLowerCase().indexOf(q) !== -1
+        );
       });
     }
+
     rows.sort(function (a, b) {
       var da = a.nextDate || "9999-99-99";
       var db = b.nextDate || "9999-99-99";
@@ -396,52 +539,71 @@
       if (da > db) return 1;
       return (b.createdAt || 0) - (a.createdAt || 0);
     });
+
     $("listCount").textContent = rows.length ? "(" + rows.length + ")" : "";
+
     if (!rows.length) {
-      listEl.innerHTML = '<div class="empty">' +
+      listEl.innerHTML =
+        '<div class="empty">' +
         (q ? "ከፍለጋው ጋር የሚመሳሰል መዝገብ አልተገኘም።" : "እስካሁን መዝገብ አልተመዘገበም። ከላይ ያለውን ቅጽ ሙላና “አስቀምጥ” ተጫን።") +
         "</div>";
       return;
     }
-    listEl.innerHTML = rows.map(function (r) {
-      var st = statusOf(r.nextDate);
-      var extra = [];
-      if (r.species) extra.push(esc(r.species));
-      if (r.animalId) extra.push(esc(r.animalId));
-      return '<article class="record ' + st.cls + '">' +
-        '<div class="rec-top"><div>' +
-        '<div class="owner">' + esc(r.owner || "ያልተጻፈ ስም") + "</div>" +
-        '<div class="phone">' + esc(r.phone || "") + "</div>" +
-        "</div>" +
-        '<span class="pill ' + st.cls + '">' + esc(st.label) + "</span></div>" +
-        '<div class="rec-body">' +
-        '<div><span class="k">መድኃኒት</span><span>' + esc(r.medicine || "—") + "</span></div>" +
-        (extra.length ? '<div><span class="k">እንስሳ</span><span>' + extra.join(" · ") + "</span></div>" : "") +
-        '<div><span class="k">የተሰጠበት</span><span>' + fmtDate(r.dateGiven) + "</span></div>" +
-        '<div><span class="k">ቀጣይ ክትባት</span><span>' + fmtDate(r.nextDate) + "</span></div>" +
-        (r.notes ? '<div><span class="k">ማስታወሻ</span><span>' + esc(r.notes) + "</span></div>" : "") +
-        "</div>" +
-        '<div class="rec-foot">' +
-        '<button type="button" class="btn-small" data-edit="' + esc(r.id) + '">አስተካክል</button>' +
-        '<button type="button" class="btn-small" data-del="' + esc(r.id) + '">ሰርዝ</button>' +
-        "</div></article>";
-    }).join("");
+
+    listEl.innerHTML = rows
+      .map(function (r) {
+        var st = statusOf(r.nextDate);
+        var extra = [];
+        if (r.species) extra.push(esc(r.species));
+        if (r.animalId) extra.push(esc(r.animalId));
+        var head = r.owner || "ያልተጻፈ ስም";
+        return (
+          '<article class="record ' + st.cls + '">' +
+            '<div class="rec-top">' +
+              '<div>' +
+                '<div class="owner">' + esc(head) + "</div>" +
+                '<div class="phone">' + esc(r.phone || "") + "</div>" +
+              "</div>" +
+              '<span class="pill ' + st.cls + '">' + esc(st.label) + "</span>" +
+            "</div>" +
+            '<div class="rec-body">' +
+              '<div><span class="k">መድኃኒት</span><span>' + esc(r.medicine || "—") + "</span></div>" +
+              (extra.length ? '<div><span class="k">እንስሳ</span><span>' + extra.join(" · ") + "</span></div>" : "") +
+              '<div><span class="k">የተሰጠበት</span><span>' + fmtDate(r.dateGiven) + "</span></div>" +
+              '<div><span class="k">ቀጣይ ክትባት</span><span>' + fmtDate(r.nextDate) + "</span></div>" +
+              (r.notes ? '<div><span class="k">ማስታወሻ</span><span>' + esc(r.notes) + "</span></div>" : "") +
+            "</div>" +
+            '<div class="rec-foot">' +
+              '<button type="button" class="btn-small" data-edit="' + esc(r.id) + '">አስተካክል</button>' +
+              '<button type="button" class="btn-small" data-del="' + esc(r.id) + '">ሰርዝ</button>' +
+            "</div>" +
+          "</article>"
+        );
+      })
+      .join("");
   }
 
   function renderStats() {
-    var due = 0, late = 0;
+    var today = todayISO();
+    var total = records.length;
+    var due = 0;
+    var late = 0;
     records.forEach(function (r) {
       var d = daysUntil(r.nextDate);
       if (d === null) return;
       if (d < 0) late++;
       else if (d <= 7) due++;
     });
-    $("statTotal").textContent = records.length;
+    $("statTotal").textContent = total;
     $("statDue").textContent = due;
     $("statLate").textContent = late;
+    void today;
   }
 
-  function refresh() { render(); renderStats(); }
+  function refresh() {
+    render();
+    renderStats();
+  }
 
   function readForm() {
     return {
@@ -483,15 +645,29 @@
     clearError();
     var d = readForm();
     var msg = validate(d);
-    if (msg) { showError(msg); return; }
+    if (msg) {
+      showError(msg);
+      return;
+    }
+
     if (editingId) {
       for (var i = 0; i < records.length; i++) {
-        if (records[i].id === editingId) { records[i] = Object.assign({}, records[i], d); break; }
+        if (records[i].id === editingId) {
+          records[i] = Object.assign({}, records[i], d);
+          break;
+        }
       }
     } else {
-      records.push(Object.assign({ id: "r" + Date.now() + Math.random().toString(36).slice(2, 7), createdAt: Date.now() }, d));
+      records.push(
+        Object.assign({ id: "r" + Date.now() + Math.random().toString(36).slice(2, 7), createdAt: Date.now() }, d)
+      );
     }
-    if (save()) { resetForm(); refresh(); $("search").value = ""; }
+
+    if (save()) {
+      resetForm();
+      refresh();
+      $("search").value = "";
+    }
   });
 
   cancelBtn.addEventListener("click", resetForm);
@@ -503,6 +679,7 @@
     if (!t || t.tagName !== "BUTTON") return;
     var editId = t.getAttribute("data-edit");
     var delId = t.getAttribute("data-del");
+
     if (editId) {
       var rec = records.filter(function (r) { return r.id === editId; })[0];
       if (!rec) return;
@@ -522,6 +699,7 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
       $("owner").focus();
     }
+
     if (delId) {
       if (!window.confirm("ይህ መዝገብ ይሰረዝ? መልሶ ማግኘት አይቻልም።")) return;
       records = records.filter(function (r) { return r.id !== delId; });
@@ -538,12 +716,19 @@
   }
 
   $("exportBtn").addEventListener("click", function () {
-    if (!records.length) { showError("ለማውረድ መጀመሪያ መዝገብ ጨምር።"); return; }
+    if (!records.length) {
+      showError("ለማውረድ መጀመሪያ መዝገብ ጨምር።");
+      return;
+    }
     clearError();
     var head = ["የባለቤት ስም", "ስልክ", "የእንስሳ ዓይነት", "የእንስሳ መለያ", "የተሰጠ መድኃኒት", "የተሰጠበት ቀን", "ቀጣይ ክትባት ቀን", "ማስታወሻ"];
     var lines = [head.map(csvCell).join(",")];
     records.forEach(function (r) {
-      lines.push([r.owner, r.phone, r.species, r.animalId, r.medicine, r.dateGiven, r.nextDate, r.notes].map(csvCell).join(","));
+      lines.push(
+        [r.owner, r.phone, r.species, r.animalId, r.medicine, r.dateGiven, r.nextDate, r.notes]
+          .map(csvCell)
+          .join(",")
+      );
     });
     var blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
     var url = URL.createObjectURL(blob);
@@ -564,47 +749,65 @@
     var now = new Date();
     var start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     var end = new Date(start.getTime() + 7 * 86400000);
+
     var rows = [];
     records.forEach(function (r) {
       var d = daysUntil(r.nextDate);
       if (d === null || d > 7) return;
       rows.push({ r: r, d: d });
     });
+
     rows.sort(function (a, b) {
       if (a.r.nextDate < b.r.nextDate) return -1;
       if (a.r.nextDate > b.r.nextDate) return 1;
       return String(a.r.owner || "").localeCompare(String(b.r.owner || ""), "am");
     });
+
     var hasLate = rows.some(function (x) { return x.d < 0; });
-    var html = '<div class="p-head">' +
-      "<h1>የእንስሳት ክትባት ዝርዝር — የዚህ ሳምንት</h1>" +
-      '<div class="p-meta">ከ ' + fmtDate(isoOf(start)) + " እስከ " + fmtDate(isoOf(end)) +
-      " &middot; ጠቅላላ <b>" + rows.length + "</b> እንስሳ" +
-      (hasLate ? " &middot; * ቀኑ አስቀድሞ ያለፈባቸው" : "") +
-      "</div></div>";
+    var html =
+      '<div class="p-head">' +
+        "<h1>የእንስሳት ክትባት ዝርዝር — የዚህ ሳምንት</h1>" +
+        '<div class="p-meta">ከ ' + fmtDate(isoOf(start)) + " እስከ " + fmtDate(isoOf(end)) +
+        " &middot; ጠቅላላ <b>" + rows.length + "</b> እንስሳ" +
+        (hasLate ? " &middot; * ቀኑ አስቀድሞ ያለፈባቸው" : "") +
+        "</div>" +
+      "</div>";
+
     if (!rows.length) {
       $("printSheet").innerHTML = html + '<div class="p-empty">በዚህ ሳምንት የሚደርስ ክትባት የለም።</div>';
       return;
     }
+
     var body = rows.map(function (item, i) {
       var r = item.r;
       var animal = [r.species, r.animalId].filter(Boolean).join(" · ");
-      return "<tr>" +
-        '<td class="num">' + (i + 1) + "</td>" +
-        "<td>" + esc(r.owner || "—") + "</td>" +
-        '<td class="ph">' + esc(r.phone || "—") + "</td>" +
-        "<td>" + esc(animal || "—") + "</td>" +
-        "<td>" + esc(r.medicine || "—") + "</td>" +
-        '<td class="date ' + (item.d < 0 ? "late" : "") + '">' + fmtDate(r.nextDate) + (item.d < 0 ? " *" : "") + "</td>" +
-        '<td class="tick"><span class="box"></span></td></tr>';
+      return (
+        "<tr>" +
+          '<td class="num">' + (i + 1) + "</td>" +
+          "<td>" + esc(r.owner || "—") + "</td>" +
+          '<td class="ph">' + esc(r.phone || "—") + "</td>" +
+          "<td>" + esc(animal || "—") + "</td>" +
+          "<td>" + esc(r.medicine || "—") + "</td>" +
+          '<td class="date ' + (item.d < 0 ? "late" : "") + '">' + fmtDate(r.nextDate) + (item.d < 0 ? " *" : "") + "</td>" +
+          '<td class="tick"><span class="box"></span></td>' +
+        "</tr>"
+      );
     }).join("");
-    $("printSheet").innerHTML = html +
+
+    $("printSheet").innerHTML =
+      html +
       '<table class="print">' +
-      '<colgroup><col style="width:16pt"><col style="width:20%"><col style="width:16%"><col style="width:14%"><col style="width:22%"><col style="width:14%"><col style="width:16pt"></colgroup>' +
-      '<thead><tr><th>#</th><th>ባለቤት</th><th>ስልክ</th><th>እንስሳ</th><th>መድኃኒት / ክትባት</th><th class="date">ቀን</th><th>✔</th></tr></thead>' +
-      "<tbody>" + body + "</tbody></table>" +
-      '<div class="p-foot"><span>የተከናወነ፡ ______ ከ ' + rows.length + "</span>" +
-      "<span>ቀን፡ ____________</span><span>ፊርማ፡ ____________</span></div>";
+        "<colgroup>" +
+          '<col style="width:16pt"><col style="width:20%"><col style="width:16%"><col style="width:14%"><col style="width:22%"><col style="width:14%"><col style="width:16pt">' +
+        "</colgroup>" +
+        "<thead><tr><th>#</th><th>ባለቤት</th><th>ስልክ</th><th>እንስሳ</th><th>መድኃኒት / ክትባት</th><th class=\"date\">ቀን</th><th>✔</th></tr></thead>" +
+        "<tbody>" + body + "</tbody>" +
+      "</table>" +
+      '<div class="p-foot">' +
+        "<span>የተከናወነ፡ ______ ከ " + rows.length + "</span>" +
+        "<span>ቀን፡ ____________</span>" +
+        "<span>ፊርማ፡ ____________</span>" +
+      "</div>";
   }
 
   var overlay = $("previewOverlay");
@@ -616,6 +819,7 @@
     document.body.classList.add("no-scroll");
     $("closePreviewBtn").focus();
   }
+
   function closePreview() {
     overlay.classList.remove("open");
     document.body.classList.remove("no-scroll");
@@ -623,43 +827,80 @@
 
   $("printBtn").addEventListener("click", openPreview);
   $("closePreviewBtn").addEventListener("click", closePreview);
-  overlay.addEventListener("click", function (e) { if (e.target === overlay) closePreview(); });
+
+  overlay.addEventListener("click", function (e) {
+    if (e.target === overlay) closePreview();
+  });
+
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && overlay.classList.contains("open")) closePreview();
   });
+
   $("doPrintBtn").addEventListener("click", function () {
     var oldTitle = document.title;
     document.title = "የክትባት-ዝርዝር-" + todayISO();
     window.print();
     setTimeout(function () { document.title = oldTitle; }, 800);
   });
+
   window.addEventListener("beforeprint", function () {
     if (!$("printSheet").innerHTML) buildPrintSheet();
   });
-  window.addEventListener("afterprint", closePreview);
 
+  window.addEventListener("afterprint", function () {
+    closePreview();
+  });
+
+  /* ===== እንደ መተግበሪያ መጫንና ከመስመር ውጭ ማስቀመጥ ===== */
   function inStandalone() {
-    return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    return (
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true
+    );
   }
+
   (function setupInstall() {
     var btn = $("installBtn");
     if (!btn) return;
     var deferred = null;
+
     if (inStandalone()) btn.style.display = "none";
-    window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; });
-    window.addEventListener("appinstalled", function () { deferred = null; btn.style.display = "none"; });
+
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      deferred = e;
+    });
+
+    window.addEventListener("appinstalled", function () {
+      deferred = null;
+      btn.style.display = "none";
+    });
+
     btn.addEventListener("click", function () {
-      if (inStandalone()) { btn.style.display = "none"; return; }
-      if (deferred) { deferred.prompt(); deferred = null; return; }
-      var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent || "");
-      window.alert(isIOS
-        ? "በiPhone ላይ፦ ከታች (ወይም ከላይ) ያለውን Share ምልክት ተጫን፣ ከዚያ “Add to Home Screen” ምረጥ።"
-        : "የአሳሽህን ምናሌ (⋮) ከፍተው “Install app” ወይም “Add to Home screen” ምረጥ።");
+      if (inStandalone()) {
+        btn.style.display = "none";
+        return;
+      }
+      if (deferred) {
+        deferred.prompt();
+        deferred = null;
+        return;
+      }
+      var ua = navigator.userAgent || "";
+      var isIOS = /iphone|ipad|ipod/i.test(ua);
+      window.alert(
+        isIOS
+          ? "በiPhone ላይ፦ ከታች (ወይም ከላይ) ያለውን Share ምልክት ተጫን፣ ከዚያ “Add to Home Screen” ምረጥ።"
+          : "የአሳሽህን ምናሌ (⋮) ከፍተው “Install app” ወይም “Add to Home screen” ምረጥ።"
+      );
     });
   })();
 
   if ("serviceWorker" in navigator) {
-    var canSW = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+    var canSW =
+      location.protocol === "https:" ||
+      location.hostname === "localhost" ||
+      location.hostname === "127.0.0.1";
     if (canSW) {
       window.addEventListener("load", function () {
         navigator.serviceWorker.register("sw.js").catch(function () {});
@@ -669,7 +910,11 @@
 
   function updateOnlineBadge() {
     var b = $("offlineBadge");
-    b.textContent = navigator.onLine ? "● ያለ ኢንተርኔት ይሠራል" : "● ከመስመር ውጭ — መረጃው በመሣሪያው ላይ ተቀምጧል";
+    if (navigator.onLine) {
+      b.textContent = "● ያለ ኢንተርኔት ይሠራል";
+    } else {
+      b.textContent = "● ከመስመር ውጭ — መረጃው በመሣሪያው ላይ ተቀምጧል";
+    }
   }
   window.addEventListener("online", updateOnlineBadge);
   window.addEventListener("offline", updateOnlineBadge);
