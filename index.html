@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>የእንስሳት ጤናና ክትባት መዝገብ</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#2f6b4f" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="የእንስሳ ጤና" />
+<meta name="mobile-web-app-capable" content="yes" />
+<style>
+  :root {
+    --bg: #f6f3ec;
+    --card: #ffffff;
+    --ink: #2b2620;
+    --muted: #7b7266;
+    --line: #e6e0d4;
+    --green: #2f6b4f;
+    --green-dark: #235240;
+    --sand: #c9a227;
+    --red: #a63d33;
+    --red-soft: #fbeceb;
+    --amber-soft: #fdf4e0;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans Ethiopic", "Nyala", "Abyssinica SIL", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    padding-bottom: 40px;
+  }
+  header {
+    background: var(--green);
+    color: #fff;
+    padding: 22px 18px 18px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 14px; }
+  header .wrap { padding: 0; max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 1.25rem; margin: 0 0 4px; font-weight: 700; letter-spacing: .2px; }
+  .sub { font-size: .85rem; opacity: .82; }
+  .badge {
+    display: inline-block;
+    font-size: .72rem;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 999px;
+    padding: 3px 10px;
+  }
+  .head-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .install-btn {
+    background: var(--sand);
+    color: #241f19;
+    font-size: .74rem;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 16px 0 0;
+  }
+  .stat {
+    background: rgba(255,255,255,.12);
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .stat b { display: block; font-size: 1.35rem; line-height: 1.2; }
+  .stat span { font-size: .7rem; opacity: .85; }
+  main { margin-top: 18px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px 16px;
+    margin-bottom: 16px;
+  }
+  h2 { font-size: 1rem; margin: 0 0 14px; font-weight: 700; }
+  label { display: block; font-size: .82rem; font-weight: 600; margin: 0 0 5px; color: #443c33; }
+  .field { margin-bottom: 13px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  input, select, textarea {
+    width: 100%;
+    font-family: inherit;
+    font-size: 16px;
+    color: var(--ink);
+    background: #fdfcf9;
+    border: 1px solid #d9d2c4;
+    border-radius: 10px;
+    padding: 11px 12px;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--green); background: #fff; }
+  textarea { resize: vertical; min-height: 62px; }
+  .hint { font-size: .72rem; color: var(--muted); margin-top: 4px; }
+  .err { font-size: .78rem; color: var(--red); margin-top: 6px; display: none; }
+  .err.show { display: block; }
+  .actions { display: flex; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
+  button {
+    font-family: inherit;
+    font-size: .95rem;
+    font-weight: 700;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 18px;
+    cursor: pointer;
+  }
+  .btn-main { background: var(--green); color: #fff; flex: 1 1 180px; }
+  .btn-main:active { background: var(--green-dark); }
+  .btn-ghost { background: #f0ece2; color: #4a423a; }
+  .btn-small {
+    background: transparent;
+    color: var(--muted);
+    font-size: .78rem;
+    font-weight: 600;
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .list-head h2 { margin: 0; }
+  .tools { display: flex; gap: 8px; align-items: center; }
+  .search { margin-bottom: 12px; }
+  .record {
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--green);
+    border-radius: 12px;
+    padding: 12px 13px;
+    margin-bottom: 10px;
+    background: #fffdf9;
+  }
+  .record.due { border-left-color: var(--sand); background: var(--amber-soft); }
+  .record.overdue { border-left-color: var(--red); background: var(--red-soft); }
+  .rec-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .owner { font-weight: 700; }
+  .phone { font-size: .85rem; color: var(--muted); direction: ltr; display: inline-block; }
+  .pill {
+    font-size: .68rem;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 3px 9px;
+    white-space: nowrap;
+  }
+  .pill.due { background: var(--sand); color: #2b2205; }
+  .pill.overdue { background: var(--red); color: #fff; }
+  .pill.ok { background: #e6efe9; color: var(--green-dark); }
+  .rec-body { font-size: .87rem; margin-top: 8px; }
+  .rec-body div { display: flex; gap: 6px; }
+  .rec-body .k { color: var(--muted); min-width: 92px; flex: none; }
+  .rec-foot { display: flex; gap: 6px; justify-content: flex-end; margin-top: 8px; }
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    font-size: .88rem;
+    padding: 26px 10px;
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+  }
+  footer { text-align: center; font-size: .72rem; color: var(--muted); padding: 10px 0 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>የእንስሳት ጤናና ክትባት መዝገብ</h1>
+    <div class="sub">የባለቤት ስልክ፣ የተሰጠ መድኃኒትና ቀጣይ ክትባት ቀን</div>
+    <div class="head-row">
+      <div class="badge" id="offlineBadge">● ያለ ኢንተርኔት ይሠራል</div>
+      <button type="button" class="install-btn" id="installBtn">⤓ ወደ ስልክ ጫን</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="statTotal">0</b><span>ጠቅላላ መዝገብ</span></div>
+      <div class="stat"><b id="statDue">0</b><span>በዚህ ሳምንት የሚደርስ</span></div>
+      <div class="stat"><b id="statLate">0</b><span>ቀኑ ያለፈ</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="card">
+    <h2 id="formTitle">አዲስ መዝገብ ጨምር</h2>
+    <form id="recForm" novalidate>
+      <div class="row">
+        <div class="field">
+          <label for="owner">የባለቤቱ ስም *</label>
+          <input id="owner" type="text" placeholder="ለምሳሌ፡ ፋጡማ አሊ" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="phone">የባለቤቱ ስልክ ቁጥር *</label>
+          <input id="phone" type="tel" inputmode="tel" placeholder="09xxxxxxxx" autocomplete="off" dir="ltr" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="species">የእንስሳው ዓይነት</label>
+          <select id="species">
+            <option>ላም</option>
+            <option>በሬ</option>
+            <option>በግ</option>
+            <option>ፍየል</option>
+            <option>ግመል</option>
+            <option>ዶሮ</option>
+            <option>ውሻ</option>
+            <option>ሌላ</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="animalId">የእንስሳው መለያ / ስም</label>
+          <input id="animalId" type="text" placeholder="ለምሳሌ፡ ቁጥር 12" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="medicine">የተሰጠ መድኃኒት / ክትባት *</label>
+        <input id="medicine" type="text" list="medList" placeholder="ለምሳሌ፡ የአንጎራ በሽታ ክትባት (PPR)" autocomplete="off" />
+        <datalist id="medList">
+          <option>የአንጎራ በሽታ ክትባት (PPR)</option>
+          <option>የበግና ፍየል የፊንጢጣ በሽታ ክትባት</option>
+          <option>የአንትራክስ ክትባት</option>
+          <option>የተለዋዋጭ በሽታ (FMD) ክትባት</option>
+          <option>የከብት ወረርሽኝ ክትባት</option>
+          <option>የጨጓራ ተህዋስ መድኃኒት</option>
+          <option>የተቦርቦረስ መድኃኒት</option>
+          <option>መርፌ ማከም</option>
+        </datalist>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="dateGiven">የተሰጠበት ቀን *</label>
+          <input id="dateGiven" type="date" />
+        </div>
+        <div class="field">
+          <label for="nextDate">ቀጣይ ክትባት ቀን *</label>
+          <input id="nextDate" type="date" />
+          <div class="hint">ይህ ቀን ለማስታወሻ ይጠቅማል</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="notes">ማስታወሻ</label>
+        <textarea id="notes" placeholder="ለምሳሌ፡ እንስሳው በደንብ አልተመገበም"></textarea>
+      </div>
+
+      <div class="err" id="formErr"></div>
+
+      <div class="actions">
+        <button type="submit" class="btn-main" id="saveBtn">አስቀምጥ</button>
+        <button type="button" class="btn-ghost" id="cancelBtn" style="display:none">ሰርዝ</button>
+        <button type="button" class="btn-ghost" id="clearBtn">አጽዳ</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="list-head">
+      <h2>የተመዘገቡ እንስሳት <span id="listCount" style="color:var(--muted);font-weight:400"></span></h2>
+      <div class="tools">
+        <button type="button" class="btn-small" id="printBtn">የሳምንቱን ዝርዝር አሳይ</button>
+        <button type="button" class="btn-small" id="exportBtn">CSV አውርድ</button>
+      </div>
+    </div>
+    <div class="search">
+      <input id="search" type="search" placeholder="በባለቤት ስም፣ ስልክ ወይም መድኃኒት ፈልግ" autocomplete="off" />
+    </div>
+    <div id="list"></div>
+    <div class="print-note">
+      <span>“የሳምንቱን ዝርዝር አሳይ” ብትጫን የዚህ ሳምንት ክትባት በስክሪኑ ላይ በአንድ ገጽ ታይቶ፣ ከዚያ ከታች “አትም” ብትጫን ይታተማል — ይዘህ ወደ እርሻ መሄድ ትችላለህ።</span>
+    </div>
+  </section>
+
+  <footer>
+    መረጃው በዚህ መሣሪያ ውስጥ ብቻ ይቀመጣል። ለ NGOዎችና ለመንግስት ፕሮግራሞች ለማስረከብ “CSV አውርድ” ተጠቀም።
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var KEY = "afar_animal_health_v1";
+  var records = [];
+  var editingId = null;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("recForm");
+  var errBox = $("formErr");
+  var cancelBtn = $("cancelBtn");
+  var saveBtn = $("saveBtn");
+  var formTitle = $("formTitle");
+  var listEl = $("list");
+
+  function todayISO() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      records = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(records)) records = [];
+    } catch (e) {
+      records = [];
+    }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(records));
+      return true;
+    } catch (e) {
+      showError("መረጃውን ማስቀመጥ አልተቻለም። የመሣሪያው ማከማቻ ሙሉ ሊሆን ይችላል።");
+      return false;
+    }
+  }
+
+  function showError(msg) { errBox.textContent = msg; errBox.classList.add("show"); }
+  function clearError() { errBox.textContent = ""; errBox.classList.remove("show"); }
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return "—";
+    var p = iso.split("-");
+    if (p.length !== 3) return iso;
+    return p[2] + "/" + p[1] + "/" + p[0];
+  }
+
+  function daysUntil(iso) {
+    if (!iso) return null;
+    var p = iso.split("-");
+    if (p.length !== 3) return null;
+    var target = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    if (isNaN(target.getTime())) return null;
+    var now = new Date();
+    var t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((target - t0) / 86400000);
+  }
+
+  function statusOf(iso) {
+    var d = daysUntil(iso);
+    if (d === null) return { cls: "ok", label: "—" };
+    if (d < 0) return { cls: "overdue", label: "ቀኑ አልፏል" };
+    if (d === 0) return { cls: "due", label: "ዛሬ" };
+    if (d <= 7) return { cls: "due", label: "በ" + d + " ቀን" };
+    return { cls: "ok", label: "በ" + d + " ቀን" };
+  }
+
+  function render() {
+    var q = ($("search").value || "").trim().toLowerCase();
+    var rows = records.slice();
+    if (q) {
+      rows = rows.filter(function (r) {
+        return (r.owner || "").toLowerCase().indexOf(q) !== -1 ||
+          (r.phone || "").toLowerCase().indexOf(q) !== -1 ||
+          (r.medicine || "").toLowerCase().indexOf(q) !== -1 ||
+          (r.species || "").toLowerCase().indexOf(q) !== -1 ||
+          (r.animalId || "").toLowerCase().indexOf(q) !== -1;
+      });
+    }
+    rows.sort(function (a, b) {
+      var da = a.nextDate || "9999-99-99";
+      var db = b.nextDate || "9999-99-99";
+      if (da < db) return -1;
+      if (da > db) return 1;
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+    $("listCount").textContent = rows.length ? "(" + rows.length + ")" : "";
+    if (!rows.length) {
+      listEl.innerHTML = '<div class="empty">' +
+        (q ? "ከፍለጋው ጋር የሚመሳሰል መዝገብ አልተገኘም።" : "እስካሁን መዝገብ አልተመዘገበም። ከላይ ያለውን ቅጽ ሙላና “አስቀምጥ” ተጫን።") +
+        "</div>";
+      return;
+    }
+    listEl.innerHTML = rows.map(function (r) {
+      var st = statusOf(r.nextDate);
+      var extra = [];
+      if (r.species) extra.push(esc(r.species));
+      if (r.animalId) extra.push(esc(r.animalId));
+      return '<article class="record ' + st.cls + '">' +
+        '<div class="rec-top"><div>' +
+        '<div class="owner">' + esc(r.owner || "ያልተጻፈ ስም") + "</div>" +
+        '<div class="phone">' + esc(r.phone || "") + "</div>" +
+        "</div>" +
+        '<span class="pill ' + st.cls + '">' + esc(st.label) + "</span></div>" +
+        '<div class="rec-body">' +
+        '<div><span class="k">መድኃኒት</span><span>' + esc(r.medicine || "—") + "</span></div>" +
+        (extra.length ? '<div><span class="k">እንስሳ</span><span>' + extra.join(" · ") + "</span></div>" : "") +
+        '<div><span class="k">የተሰጠበት</span><span>' + fmtDate(r.dateGiven) + "</span></div>" +
+        '<div><span class="k">ቀጣይ ክትባት</span><span>' + fmtDate(r.nextDate) + "</span></div>" +
+        (r.notes ? '<div><span class="k">ማስታወሻ</span><span>' + esc(r.notes) + "</span></div>" : "") +
+        "</div>" +
+        '<div class="rec-foot">' +
+        '<button type="button" class="btn-small" data-edit="' + esc(r.id) + '">አስተካክል</button>' +
+        '<button type="button" class="btn-small" data-del="' + esc(r.id) + '">ሰርዝ</button>' +
+        "</div></article>";
+    }).join("");
+  }
+
+  function renderStats() {
+    var due = 0, late = 0;
+    records.forEach(function (r) {
+      var d = daysUntil(r.nextDate);
+      if (d === null) return;
+      if (d < 0) late++;
+      else if (d <= 7) due++;
+    });
+    $("statTotal").textContent = records.length;
+    $("statDue").textContent = due;
+    $("statLate").textContent = late;
+  }
+
+  function refresh() { render(); renderStats(); }
+
+  function readForm() {
+    return {
+      owner: $("owner").value.trim(),
+      phone: $("phone").value.trim(),
+      species: $("species").value,
+      animalId: $("animalId").value.trim(),
+      medicine: $("medicine").value.trim(),
+      dateGiven: $("dateGiven").value,
+      nextDate: $("nextDate").value,
+      notes: $("notes").value.trim()
+    };
+  }
+
+  function validate(d) {
+    if (!d.owner) return "የባለቤቱን ስም ሙላ።";
+    if (!d.phone) return "የባለቤቱን ስልክ ቁጥር ሙላ።";
+    var digits = d.phone.replace(/[^0-9]/g, "");
+    if (digits.length < 9) return "የስልክ ቁጥሩ ትክክል አይመስልም። ሙሉ ቁጥሩን ጻፍ (ለምሳሌ 0912345678)።";
+    if (!d.medicine) return "የተሰጠውን መድኃኒት ወይም ክትባት ጻፍ።";
+    if (!d.dateGiven) return "የተሰጠበትን ቀን ምረጥ።";
+    if (!d.nextDate) return "ቀጣዩን የክትባት ቀን ምረጥ።";
+    if (d.nextDate < d.dateGiven) return "ቀጣዩ የክትባት ቀን ከተሰጠበት ቀን በኋላ መሆን አለበት።";
+    return "";
+  }
+
+  function resetForm() {
+    form.reset();
+    editingId = null;
+    formTitle.textContent = "አዲስ መዝገብ ጨምር";
+    saveBtn.textContent = "አስቀምጥ";
+    cancelBtn.style.display = "none";
+    $("dateGiven").value = todayISO();
+    clearError();
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    clearError();
+    var d = readForm();
+    var msg = validate(d);
+    if (msg) { showError(msg); return; }
+    if (editingId) {
+      for (var i = 0; i < records.length; i++) {
+        if (records[i].id === editingId) { records[i] = Object.assign({}, records[i], d); break; }
+      }
+    } else {
+      records.push(Object.assign({ id: "r" + Date.now() + Math.random().toString(36).slice(2, 7), createdAt: Date.now() }, d));
+    }
+    if (save()) { resetForm(); refresh(); $("search").value = ""; }
+  });
+
+  cancelBtn.addEventListener("click", resetForm);
+  $("clearBtn").addEventListener("click", resetForm);
+  $("search").addEventListener("input", render);
+
+  listEl.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== "BUTTON") return;
+    var editId = t.getAttribute("data-edit");
+    var delId = t.getAttribute("data-del");
+    if (editId) {
+      var rec = records.filter(function (r) { return r.id === editId; })[0];
+      if (!rec) return;
+      editingId = rec.id;
+      $("owner").value = rec.owner || "";
+      $("phone").value = rec.phone || "";
+      $("species").value = rec.species || "ላም";
+      $("animalId").value = rec.animalId || "";
+      $("medicine").value = rec.medicine || "";
+      $("dateGiven").value = rec.dateGiven || "";
+      $("nextDate").value = rec.nextDate || "";
+      $("notes").value = rec.notes || "";
+      formTitle.textContent = "መዝገብ አስተካክል";
+      saveBtn.textContent = "ለውጡን አስቀምጥ";
+      cancelBtn.style.display = "inline-block";
+      clearError();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      $("owner").focus();
+    }
+    if (delId) {
+      if (!window.confirm("ይህ መዝገብ ይሰረዝ? መልሶ ማግኘት አይቻልም።")) return;
+      records = records.filter(function (r) { return r.id !== delId; });
+      if (editingId === delId) resetForm();
+      save();
+      refresh();
+    }
+  });
+
+  function csvCell(v) {
+    var s = String(v == null ? "" : v);
+    if (/[",\n\r]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  $("exportBtn").addEventListener("click", function () {
+    if (!records.length) { showError("ለማውረድ መጀመሪያ መዝገብ ጨምር።"); return; }
+    clearError();
+    var head = ["የባለቤት ስም", "ስልክ", "የእንስሳ ዓይነት", "የእንስሳ መለያ", "የተሰጠ መድኃኒት", "የተሰጠበት ቀን", "ቀጣይ ክትባት ቀን", "ማስታወሻ"];
+    var lines = [head.map(csvCell).join(",")];
+    records.forEach(function (r) {
+      lines.push([r.owner, r.phone, r.species, r.animalId, r.medicine, r.dateGiven, r.nextDate, r.notes].map(csvCell).join(","));
+    });
+    var blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "animal-health-records-" + todayISO() + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  });
+
+  function isoOf(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function buildPrintSheet() {
+    var now = new Date();
+    var start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var end = new Date(start.getTime() + 7 * 86400000);
+    var rows = [];
+    records.forEach(function (r) {
+      var d = daysUntil(r.nextDate);
+      if (d === null || d > 7) return;
+      rows.push({ r: r, d: d });
+    });
+    rows.sort(function (a, b) {
+      if (a.r.nextDate < b.r.nextDate) return -1;
+      if (a.r.nextDate > b.r.nextDate) return 1;
+      return String(a.r.owner || "").localeCompare(String(b.r.owner || ""), "am");
+    });
+    var hasLate = rows.some(function (x) { return x.d < 0; });
+    var html = '<div class="p-head">' +
+      "<h1>የእንስሳት ክትባት ዝርዝር — የዚህ ሳምንት</h1>" +
+      '<div class="p-meta">ከ ' + fmtDate(isoOf(start)) + " እስከ " + fmtDate(isoOf(end)) +
+      " &middot; ጠቅላላ <b>" + rows.length + "</b> እንስሳ" +
+      (hasLate ? " &middot; * ቀኑ አስቀድሞ ያለፈባቸው" : "") +
+      "</div></div>";
+    if (!rows.length) {
+      $("printSheet").innerHTML = html + '<div class="p-empty">በዚህ ሳምንት የሚደርስ ክትባት የለም።</div>';
+      return;
+    }
+    var body = rows.map(function (item, i) {
+      var r = item.r;
+      var animal = [r.species, r.animalId].filter(Boolean).join(" · ");
+      return "<tr>" +
+        '<td class="num">' + (i + 1) + "</td>" +
+        "<td>" + esc(r.owner || "—") + "</td>" +
+        '<td class="ph">' + esc(r.phone || "—") + "</td>" +
+        "<td>" + esc(animal || "—") + "</td>" +
+        "<td>" + esc(r.medicine || "—") + "</td>" +
+        '<td class="date ' + (item.d < 0 ? "late" : "") + '">' + fmtDate(r.nextDate) + (item.d < 0 ? " *" : "") + "</td>" +
+        '<td class="tick"><span class="box"></span></td></tr>';
+    }).join("");
+    $("printSheet").innerHTML = html +
+      '<table class="print">' +
+      '<colgroup><col style="width:16pt"><col style="width:20%"><col style="width:16%"><col style="width:14%"><col style="width:22%"><col style="width:14%"><col style="width:16pt"></colgroup>' +
+      '<thead><tr><th>#</th><th>ባለቤት</th><th>ስልክ</th><th>እንስሳ</th><th>መድኃኒት / ክትባት</th><th class="date">ቀን</th><th>✔</th></tr></thead>' +
+      "<tbody>" + body + "</tbody></table>" +
+      '<div class="p-foot"><span>የተከናወነ፡ ______ ከ ' + rows.length + "</span>" +
+      "<span>ቀን፡ ____________</span><span>ፊርማ፡ ____________</span></div>";
+  }
+
+  var overlay = $("previewOverlay");
+
+  function openPreview() {
+    clearError();
+    buildPrintSheet();
+    overlay.classList.add("open");
+    document.body.classList.add("no-scroll");
+    $("closePreviewBtn").focus();
+  }
+  function closePreview() {
+    overlay.classList.remove("open");
+    document.body.classList.remove("no-scroll");
+  }
+
+  $("printBtn").addEventListener("click", openPreview);
+  $("closePreviewBtn").addEventListener("click", closePreview);
+  overlay.addEventListener("click", function (e) { if (e.target === overlay) closePreview(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && overlay.classList.contains("open")) closePreview();
+  });
+  $("doPrintBtn").addEventListener("click", function () {
+    var oldTitle = document.title;
+    document.title = "የክትባት-ዝርዝር-" + todayISO();
+    window.print();
+    setTimeout(function () { document.title = oldTitle; }, 800);
+  });
+  window.addEventListener("beforeprint", function () {
+    if (!$("printSheet").innerHTML) buildPrintSheet();
+  });
+  window.addEventListener("afterprint", closePreview);
+
+  function inStandalone() {
+    return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  }
+  (function setupInstall() {
+    var btn = $("installBtn");
+    if (!btn) return;
+    var deferred = null;
+    if (inStandalone()) btn.style.display = "none";
+    window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; });
+    window.addEventListener("appinstalled", function () { deferred = null; btn.style.display = "none"; });
+    btn.addEventListener("click", function () {
+      if (inStandalone()) { btn.style.display = "none"; return; }
+      if (deferred) { deferred.prompt(); deferred = null; return; }
+      var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent || "");
+      window.alert(isIOS
+        ? "በiPhone ላይ፦ ከታች (ወይም ከላይ) ያለውን Share ምልክት ተጫን፣ ከዚያ “Add to Home Screen” ምረጥ።"
+        : "የአሳሽህን ምናሌ (⋮) ከፍተው “Install app” ወይም “Add to Home screen” ምረጥ።");
+    });
+  })();
+
+  if ("serviceWorker" in navigator) {
+    var canSW = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+    if (canSW) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js").catch(function () {});
+      });
+    }
+  }
+
+  function updateOnlineBadge() {
+    var b = $("offlineBadge");
+    b.textContent = navigator.onLine ? "● ያለ ኢንተርኔት ይሠራል" : "● ከመስመር ውጭ — መረጃው በመሣሪያው ላይ ተቀምጧል";
+  }
+  window.addEventListener("online", updateOnlineBadge);
+  window.addEventListener("offline", updateOnlineBadge);
+
+  load();
+  resetForm();
+  updateOnlineBadge();
+  refresh();
+})();
+</script>
+</body>
+</html>
